@@ -1,4 +1,4 @@
-import {isAuthorized,sameOrigin} from "../lib/session.js";
+import {sameOrigin} from "../lib/session.js";
 import { google } from 'googleapis';
 
 const SHEET_ID = process.env.SHEET_ID;
@@ -123,8 +123,7 @@ function validCard(c){return c&&typeof c.id==='string'&&/^[a-zA-Z0-9_-]{1,100}$/
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control','no-store');
-  if(!process.env.SHEET_ID||!process.env.GOOGLE_CLIENT_EMAIL||!process.env.GOOGLE_PRIVATE_KEY||!process.env.APP_PASSWORD||!process.env.SESSION_SECRET)return res.status(503).json({error:'Vercel 환경변수 5개를 확인해 주세요.'});
-  if(!isAuthorized(req))return res.status(401).json({error:'로그인이 필요합니다.'});
+  if(!process.env.SHEET_ID||!process.env.GOOGLE_CLIENT_EMAIL||!process.env.GOOGLE_PRIVATE_KEY)return res.status(503).json({error:'Google Sheets 저장소 연결 설정을 확인해 주세요.'});
   if(req.method!=='GET'&&!sameOrigin(req))return res.status(403).json({error:'허용되지 않은 요청입니다.'});
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
