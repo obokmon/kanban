@@ -17,7 +17,9 @@ export function normalizePrivateKey(value) {
   return key.replace(/\r\n?/g, '\n').trim();
 }
 
+let cachedAuth;
 async function getAuth() {
+  if (cachedAuth) return cachedAuth;
   const auth = new google.auth.GoogleAuth({
     credentials: {
       client_email: process.env.GOOGLE_CLIENT_EMAIL?.trim().replace(/^["']|["']$/g, ''),
@@ -27,7 +29,8 @@ async function getAuth() {
       'https://www.googleapis.com/auth/spreadsheets',
     ],
   });
-  return auth;
+  cachedAuth = auth;
+  return cachedAuth;
 }
 
 // 시트 컬럼: A id | B colId | C title | D note | E dueDate | F labelId | G calEventId
