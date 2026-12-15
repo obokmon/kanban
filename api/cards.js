@@ -13,7 +13,7 @@ export function normalizePrivateKey(value) {
   } catch { /* Plain PEM or a pasted JSON value. */ }
   key = key.replace(/,\s*$/, '').trim();
   if ((key.startsWith('"') && key.endsWith('"')) || (key.startsWith("'") && key.endsWith("'"))) key = key.slice(1, -1);
-  for (let i = 0; i < 3; i++) key = key.replace(/\\r\\n/g, '\n').replace(/\\n/g, '\n').replace(/\\r/g, '\n');
+  for (let i = 0; i < 3; i++) key = key.replace(/\\+r\\+n/g, '\n').replace(/\\+n/g, '\n').replace(/\\+r/g, '\n');
   return key.replace(/\r\n?/g, '\n').trim();
 }
 
