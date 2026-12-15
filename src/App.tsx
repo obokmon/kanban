@@ -1645,14 +1645,4 @@ function KanbanApp() {
 
 
 
-export default function App(){
-  const local=import.meta.env.VITE_STORAGE_MODE==="local";
-  const [allowed,setAllowed]=useState(local),[checking,setChecking]=useState(!local),[password,setPassword]=useState(""),[message,setMessage]=useState("");
-  useEffect(()=>{
-    if(local)return;
-    fetch('/api/session').then(async r=>{if(r.ok)setAllowed(true);else if(r.status!==401){const data=await r.json();setMessage(data.error||"서버 설정을 확인해 주세요.");}}).catch(()=>setMessage("서버에 연결하지 못했습니다.")).finally(()=>setChecking(false));
-    const expired=()=>{setAllowed(false);setMessage("다시 로그인해 주세요.");};window.addEventListener('kanban-auth-expired',expired);return ()=>window.removeEventListener('kanban-auth-expired',expired);
-  },[local]);
-  if(allowed)return <KanbanApp/>;
-  return <><style>{STYLE}</style><main style={{minHeight:"100dvh",display:"grid",placeItems:"center",padding:20}}><form onSubmit={async e=>{e.preventDefault();setChecking(true);setMessage("");try{const r=await fetch('/api/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password})});const data=await r.json();if(!r.ok)throw Error(data.error||"로그인하지 못했습니다.");setPassword("");setAllowed(true);}catch(e){setMessage(e instanceof Error?e.message:"로그인하지 못했습니다.");}finally{setChecking(false);}}} style={{width:320,maxWidth:"100%",padding:24,borderRadius:14,background:"#fff",border:"1px solid #d4d4d8"}}><h1 style={{fontSize:20,margin:"0 0 8px"}}>My Kanban</h1><p style={{fontSize:12,color:"#71717a"}}>내 보드 비밀번호를 입력해 주세요.</p><input aria-label="보드 비밀번호" type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required style={{width:"100%",padding:10,border:"1px solid #d4d4d8",borderRadius:8}}/><button className="btn-dark" disabled={checking} style={{width:"100%",padding:10,borderRadius:8,marginTop:12}}>{checking?"확인 중…":"보드 열기"}</button>{message&&<p role="alert" style={{fontSize:12,color:"#b91c1c"}}>{message}</p>}</form></main></>;
-}
+export default function App(){ return <KanbanApp/>; }
