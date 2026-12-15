@@ -1480,7 +1480,7 @@ function KanbanApp() {
         {!isMobile
           ? <span style={{fontSize:11,fontStyle:"italic",color:"#8a8d96",fontWeight:300,
               whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",flex:1,minWidth:0,letterSpacing:"0.01em"}}>
-              Manifesting aura; making the intangible tangible.
+              Manifesting aura; 엄마 힘내요♥ 오복오복👶👶
             </span>
           : <div style={{flex:1}}/>}
 
