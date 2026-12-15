@@ -3,11 +3,25 @@ import { google } from 'googleapis';
 
 const SHEET_ID = process.env.SHEET_ID;
 
+
+export function normalizePrivateKey(value) {
+  let key = String(value || '').trim();
+  try {
+    const parsed = JSON.parse(key);
+    if (typeof parsed === 'string') key = parsed;
+    else if (parsed && typeof parsed.private_key === 'string') key = parsed.private_key;
+  } catch { /* Plain PEM or a pasted JSON value. */ }
+  key = key.replace(/,\s*$/, '').trim();
+  if ((key.startsWith('"') && key.endsWith('"')) || (key.startsWith("'") && key.endsWith("'"))) key = key.slice(1, -1);
+  for (let i = 0; i < 3; i++) key = key.replace(/\\r\\n/g, '\n').replace(/\\n/g, '\n').replace(/\\r/g, '\n');
+  return key.replace(/\r\n?/g, '\n').trim();
+}
+
 async function getAuth() {
   const auth = new google.auth.GoogleAuth({
     credentials: {
-      client_email: process.env.GOOGLE_CLIENT_EMAIL,
-      private_key: process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
+      client_email: process.env.GOOGLE_CLIENT_EMAIL?.trim().replace(/^["']|["']$/g, ''),
+      private_key: normalizePrivateKey(process.env.GOOGLE_PRIVATE_KEY),
     },
     scopes: [
       'https://www.googleapis.com/auth/spreadsheets',
